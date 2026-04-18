@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>COUP — Online</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;900&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#080810; --surface:#0e0e1c; --card-bg:#14142a;
+  --gold:#c8a84a; --gold-dim:#7a6428; --text:#e4d8bc; --muted:#6a6050;
+  --border:rgba(200,168,74,.22); --border-hi:rgba(200,168,74,.55);
+  --duke-bg:#1e1438;  --duke-fg:#c8aaff; --duke-bd:#6a40c0;
+  --assn-bg:#2a0e0e;  --assn-fg:#ff9090; --assn-bd:#8a2020;
+  --capt-bg:#0a1830;  --capt-fg:#80c8ff; --capt-bd:#1a5a9a;
+  --ambr-bg:#0e2a14;  --ambr-fg:#7ae08a; --ambr-bd:#1a6a2a;
+  --cont-bg:#2a1408;  --cont-fg:#ffba70; --cont-bd:#a04820;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--text);font-family:'Crimson Text',Georgia,serif;font-size:15px;display:flex;flex-direction:column;height:100vh}
+
+/* ── HEADER ── */
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;border-bottom:1px solid var(--border);background:linear-gradient(180deg,rgba(200,168,74,.07) 0%,transparent 100%);flex-shrink:0}
+header h1{font-family:'Cinzel',serif;font-size:22px;font-weight:900;letter-spacing:.4em;color:var(--gold);text-shadow:0 0 24px rgba(200,168,74,.45)}
+#header-info{font-size:12px;color:var(--muted);font-style:italic}
+
+/* ── SCREENS ── */
+.screen{flex:1;display:none;overflow:hidden}
+.screen.active{display:flex}
+
+/* ── HOME SCREEN ── */
+#scr-home{flex-direction:column;align-items:center;justify-content:center;gap:32px;padding:24px}
+.home-title{font-family:'Cinzel',serif;font-size:52px;font-weight:900;color:var(--gold);letter-spacing:.5em;text-shadow:0 0 40px rgba(200,168,74,.5);text-align:center}
+.home-sub{font-size:16px;color:var(--muted);font-style:italic;letter-spacing:.1em;text-align:center}
+.home-panels{display:flex;gap:24px;width:100%;max-width:520px}
+.home-panel{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:10px}
+.home-panel h3{font-family:'Cinzel',serif;font-size:12px;letter-spacing:.2em;color:var(--gold);text-transform:uppercase;margin-bottom:4px}
+.inp{background:var(--card-bg);border:1px solid var(--border);border-radius:5px;padding:9px 12px;color:var(--text);font-family:'Crimson Text',serif;font-size:14px;outline:none;transition:border .2s;width:100%}
+.inp:focus{border-color:var(--gold)}
+.inp::placeholder{color:var(--muted)}
+.btn-gold{background:rgba(200,168,74,.12);border:1px solid var(--gold);border-radius:5px;padding:9px 16px;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;letter-spacing:.12em;cursor:pointer;transition:all .18s;width:100%}
+.btn-gold:hover{background:rgba(200,168,74,.25)}
+.btn-ghost{background:rgba(200,168,74,.04);border:1px solid var(--border);border-radius:5px;padding:9px 16px;color:var(--muted);font-family:'Cinzel',serif;font-size:12px;letter-spacing:.1em;cursor:pointer;transition:all .18s;width:100%}
+.btn-ghost:hover{border-color:var(--gold);color:var(--gold)}
+.err-msg{color:#ff8080;font-size:12px;min-height:18px;font-style:italic}
+
+/* ── LOBBY ── */
+#scr-lobby{flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px}
+.lobby-box{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:28px 36px;width:100%;max-width:420px;text-align:center}
+.room-code{font-family:'Cinzel',serif;font-size:42px;font-weight:900;letter-spacing:.5em;color:var(--gold);text-shadow:0 0 30px rgba(200,168,74,.4);margin:8px 0 4px}
+.lobby-label{font-size:13px;color:var(--muted);font-style:italic;margin-bottom:16px}
+.players-list{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;text-align:left}
+.player-entry{display:flex;align-items:center;gap:8px;padding:7px 12px;background:var(--card-bg);border:1px solid var(--border);border-radius:5px;font-size:13px}
+.player-entry .dot{width:7px;height:7px;border-radius:50%}
+.dot-on{background:#4a8a4a} .dot-off{background:#4a3030}
+.lobby-hint{font-size:12px;color:var(--muted);font-style:italic;margin-top:4px}
+
+/* ── GAME LAYOUT ── */
+#scr-game{flex-direction:column;overflow:hidden;padding:10px;gap:8px}
+#opponents-row{display:flex;gap:10px;flex-shrink:0}
+.player-panel{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;flex:1;transition:border-color .3s}
+.player-panel.active-turn{border-color:var(--border-hi)}
+.player-panel.eliminated{opacity:.35;filter:grayscale(.8)}
+.player-panel.me-indicator{border-color:rgba(200,168,74,.4)}
+.pname{font-family:'Cinzel',serif;font-size:11px;letter-spacing:.1em;color:var(--gold);margin-bottom:5px;display:flex;align-items:center;gap:6px}
+.turn-pip{width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1s ease-in-out infinite;flex-shrink:0}
+.disconn{font-size:10px;color:#884444;font-style:italic}
+.pcoins{font-size:13px;margin-bottom:6px}
+.pcards{display:flex;gap:5px}
+.card{width:52px;height:76px;border-radius:5px;border:1px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Cinzel',serif;text-align:center;padding:4px;position:relative;overflow:hidden}
+.card::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.04) 0%,transparent 55%);pointer-events:none}
+.card.face-down{background:linear-gradient(135deg,#18183a,#0a0a18);border-color:var(--gold-dim)}
+.card.face-down::after{content:'✦';font-size:18px;color:var(--gold-dim);opacity:.7}
+.card.Duke{background:var(--duke-bg);color:var(--duke-fg);border-color:var(--duke-bd)}
+.card.Assassin{background:var(--assn-bg);color:var(--assn-fg);border-color:var(--assn-bd)}
+.card.Captain{background:var(--capt-bg);color:var(--capt-fg);border-color:var(--capt-bd)}
+.card.Ambassador{background:var(--ambr-bg);color:var(--ambr-fg);border-color:var(--ambr-bd)}
+.card.Contessa{background:var(--cont-bg);color:var(--cont-fg);border-color:var(--cont-bd)}
+.card.revealed{opacity:.45;filter:grayscale(.6)}
+.card-icon{font-size:18px;margin-bottom:2px;line-height:1}
+.card-label{font-size:7.5px;letter-spacing:.04em}
+
+/* ── MID ── */
+#mid{flex:1;display:flex;gap:10px;overflow:hidden;min-height:0}
+#log-panel{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;min-height:0}
+#log-panel::-webkit-scrollbar{width:4px}
+#log-panel::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px}
+.le{font-size:12.5px;line-height:1.45;padding:3px 7px;border-radius:4px}
+.le.action{border-left:2px solid var(--gold);background:rgba(200,168,74,.05)}
+.le.result{border-left:2px solid #3a7a3a;color:#7ac87a}
+.le.challenge{border-left:2px solid #7a3a3a;color:#c87a7a}
+.le.info{color:var(--muted);font-style:italic}
+
+/* ── ACTION PANEL ── */
+#ap{width:200px;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;overflow-y:auto;flex-shrink:0}
+#ap::-webkit-scrollbar{width:4px}
+#ap::-webkit-scrollbar-thumb{background:var(--gold-dim);border-radius:2px}
+#ap h3{font-family:'Cinzel',serif;font-size:10px;letter-spacing:.14em;color:var(--gold);margin-bottom:2px}
+.abtn{background:var(--card-bg);border:1px solid var(--border);border-radius:5px;padding:7px 9px;color:var(--text);cursor:pointer;text-align:left;font-family:'Crimson Text',serif;font-size:13px;transition:all .18s;display:flex;flex-direction:column;gap:1px}
+.abtn:hover:not(:disabled){border-color:var(--gold);background:rgba(200,168,74,.09);transform:translateX(2px)}
+.abtn:disabled{opacity:.28;cursor:not-allowed}
+.abtn .an{font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:.08em}
+.abtn .ad{font-size:11px;color:var(--muted)}
+.tgtbtn{padding:7px 12px;border:1px solid var(--border);border-radius:5px;background:var(--card-bg);color:var(--text);cursor:pointer;font-family:'Cinzel',serif;font-size:10px;letter-spacing:.07em;transition:all .18s;display:block;width:100%;text-align:left}
+.tgtbtn:hover{border-color:#8a2020;color:#ff9090;background:rgba(120,28,28,.18)}
+
+/* ── STATUS + HUMAN AREA ── */
+#status{text-align:center;font-family:'Cinzel',serif;font-size:12px;color:var(--gold);letter-spacing:.12em;min-height:18px;flex-shrink:0}
+#human-area{background:var(--surface);border:1.5px solid var(--border-hi);border-radius:8px;padding:10px 14px;display:flex;align-items:center;gap:16px;flex-shrink:0}
+#human-info{min-width:80px}
+#resp-panel{flex:1;display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.rbtn{padding:8px 16px;border-radius:5px;font-family:'Cinzel',serif;font-size:11px;letter-spacing:.08em;cursor:pointer;border:1px solid;transition:all .18s}
+.rbtn.challenge{background:rgba(120,28,28,.3);border-color:#8a2020;color:#ff9090}
+.rbtn.challenge:hover{background:rgba(120,28,28,.55)}
+.rbtn.block{background:rgba(20,80,20,.3);border-color:#2a7a2a;color:#80e080}
+.rbtn.block:hover{background:rgba(20,80,20,.55)}
+.rbtn.pass{background:rgba(40,40,40,.3);border-color:#444;color:var(--muted)}
+.rbtn.pass:hover{background:rgba(40,40,40,.55)}
+.waiting-txt{color:var(--muted);font-style:italic;font-size:13px}
+
+/* ── OVERLAY ── */
+#overlay{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:100}
+#overlay.on{display:flex}
+#ov-box{background:var(--surface);border:1px solid var(--border-hi);border-radius:12px;padding:26px 30px;max-width:500px;width:90%;text-align:center}
+#ov-box h2{font-family:'Cinzel',serif;color:var(--gold);margin-bottom:6px;font-size:18px}
+#ov-box p{color:var(--muted);margin-bottom:18px;font-size:13px}
+#ov-cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+#ov-cards .card{width:78px;height:112px;cursor:pointer;font-size:10px}
+#ov-cards .card:hover{transform:translateY(-4px);border-color:var(--gold);box-shadow:0 6px 18px rgba(200,168,74,.25)}
+#ov-cards .card.sel{border-color:var(--gold);box-shadow:0 0 12px rgba(200,168,74,.4)}
+#ov-cards .card .card-icon{font-size:26px}
+#ov-cards .card .card-label{font-size:9px}
+#xchg-ok{margin-top:14px;padding:9px 28px;background:rgba(200,168,74,.12);border:1px solid var(--gold);border-radius:5px;color:var(--gold);font-family:'Cinzel',serif;font-size:12px;cursor:pointer;letter-spacing:.1em;display:none;transition:all .18s}
+#xchg-ok:hover{background:rgba(200,168,74,.25)}
+
+/* ── GAME OVER ── */
+#gameover{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;z-index:200;flex-direction:column;gap:18px}
+#gameover.on{display:flex}
+#gameover h2{font-family:'Cinzel',serif;font-size:38px;color:var(--gold);text-shadow:0 0 36px rgba(200,168,74,.7);letter-spacing:.35em}
+#gameover p{font-size:18px;color:var(--text)}
+.go-btns{display:flex;gap:10px}
+.go-btns button{padding:12px 28px;background:transparent;border:1px solid;font-family:'Cinzel',serif;font-size:12px;letter-spacing:.15em;cursor:pointer;border-radius:5px;transition:all .2s}
+.go-btns .btn-again{border-color:var(--gold);color:var(--gold)}
+.go-btns .btn-again:hover{background:rgba(200,168,74,.18)}
+.go-btns .btn-lobby{border-color:var(--border);color:var(--muted)}
+.go-btns .btn-lobby:hover{border-color:var(--gold);color:var(--gold)}
+
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>C O U P</h1>
+  <div id="header-info"></div>
+</header>
+
+<!-- ── HOME ── -->
+<div class="screen active" id="scr-home">
+  <div class="home-title">C O U P</div>
+  <div class="home-sub">A game of deception and power</div>
+  <div class="home-panels">
+    <div class="home-panel">
+      <h3>Create Room</h3>
+      <input class="inp" id="create-name" placeholder="Your name" maxlength="18">
+      <button class="btn-gold" onclick="createRoom()">Create Room</button>
+    </div>
+    <div class="home-panel">
+      <h3>Join Room</h3>
+      <input class="inp" id="join-name" placeholder="Your name" maxlength="18">
+      <input class="inp" id="join-code" placeholder="Room code (e.g. ABCD)" maxlength="4" style="text-transform:uppercase;letter-spacing:.2em">
+      <button class="btn-gold" onclick="joinRoom()">Join Room</button>
+    </div>
+  </div>
+  <div class="err-msg" id="home-err"></div>
+</div>
+
+<!-- ── LOBBY ── -->
+<div class="screen" id="scr-lobby">
+  <div class="lobby-box">
+    <div class="lobby-label">Share this code with friends:</div>
+    <div class="room-code" id="lobby-code">----</div>
+    <div class="lobby-label">Players in room:</div>
+    <div class="players-list" id="lobby-players"></div>
+    <div class="lobby-hint" id="lobby-hint">Waiting for the host to start...</div>
+    <button class="btn-gold" id="start-btn" onclick="startGame()" style="display:none;margin-top:8px">Start Game</button>
+    <div class="err-msg" id="lobby-err"></div>
+  </div>
+</div>
+
+<!-- ── GAME ── -->
+<div class="screen" id="scr-game">
+  <div id="opponents-row"></div>
+  <div id="mid">
+    <div id="log-panel"></div>
+    <div id="ap"><h3>Actions</h3></div>
+  </div>
+  <div id="status"></div>
+  <div id="human-area">
+    <div id="human-info">
+      <div class="pname" id="h-name">YOU</div>
+      <div class="pcoins" id="h-coins">◈ 2 coins</div>
+    </div>
+    <div class="pcards" id="h-cards"></div>
+    <div id="resp-panel"></div>
+  </div>
+</div>
+
+<!-- ── OVERLAY ── -->
+<div id="overlay">
+  <div id="ov-box">
+    <h2 id="ov-title">Choose</h2>
+    <p id="ov-sub">Select a card</p>
+    <div id="ov-cards"></div>
+    <button id="xchg-ok" onclick="submitExchange()">Keep Selected Cards</button>
+  </div>
+</div>
+
+<!-- ── GAME OVER ── -->
+<div id="gameover">
+  <h2 id="go-title">VICTORY</h2>
+  <p id="go-msg">The court has been claimed!</p>
+  <div class="go-btns">
+    <button class="btn-again" id="go-again-btn" onclick="playAgain()" style="display:none">Play Again</button>
+    <button class="btn-lobby" onclick="goToLobby()">Back to Lobby</button>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const ICONS = { Duke:'👑', Assassin:'🗡️', Captain:'⚓', Ambassador:'🕊️', Contessa:'💎' };
+const ACTS = {
+  income:     { name:'Income',      desc:'+1 coin',              cost:0, tgt:false },
+  foreignAid: { name:'Foreign Aid', desc:'+2 coins',             cost:0, tgt:false },
+  coup:       { name:'Coup',        desc:'Pay 7 — force reveal', cost:7, tgt:true  },
+  tax:        { name:'Tax',         desc:'(Duke) +3 coins',      cost:0, tgt:false },
+  assassinate:{ name:'Assassinate', desc:'(Assassin) Pay 3',     cost:3, tgt:true  },
+  steal:      { name:'Steal',       desc:'(Captain) Take 2',     cost:0, tgt:true  },
+  exchange:   { name:'Exchange',    desc:'(Ambassador) Swap',    cost:0, tgt:false }
+};
+
+const socket = io();
+let S = null; // latest game state
+let myIdx = null;
+let roomCode = null;
+let selXchg = [], xchgNum = 2;
+
+// ── Socket events ──────────────────────────────────────────────────────────
+socket.on('room-created', ({ code }) => {
+  roomCode = code;
+  showScreen('lobby');
+  document.getElementById('lobby-code').textContent = code;
+  document.getElementById('start-btn').style.display = 'block';
+  document.getElementById('lobby-hint').textContent = 'You are the host. Start when everyone joins.';
+  setHeaderInfo(`Room: ${code}`);
+});
+
+socket.on('room-joined', ({ code }) => {
+  roomCode = code;
+  showScreen('lobby');
+  document.getElementById('lobby-code').textContent = code;
+  setHeaderInfo(`Room: ${code}`);
+});
+
+socket.on('state', state => {
+  S = state;
+  myIdx = state.myIdx;
+  if (!state.started && state.phase === 'waiting') {
+    renderLobby(state);
+  } else if (state.phase === 'game_over') {
+    renderGame(state);
+    renderGameOver(state);
+  } else {
+    if (document.getElementById('scr-game').style.display === 'none' || !document.getElementById('scr-game').classList.contains('active')) {
+      showScreen('game');
+    }
+    document.getElementById('gameover').classList.remove('on');
+    renderGame(state);
+  }
+});
+
+socket.on('error-msg', msg => {
+  document.getElementById('home-err').textContent = msg;
+  document.getElementById('lobby-err').textContent = msg;
+});
+
+// ── Screen management ──────────────────────────────────────────────────────
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('scr-' + name).classList.add('active');
+}
+
+function setHeaderInfo(txt) {
+  document.getElementById('header-info').textContent = txt;
+}
+
+// ── Home actions ───────────────────────────────────────────────────────────
+function createRoom() {
+  const name = document.getElementById('create-name').value.trim();
+  if (!name) { document.getElementById('home-err').textContent = 'Enter your name.'; return; }
+  document.getElementById('home-err').textContent = '';
+  socket.emit('create-room', { name });
+}
+
+function joinRoom() {
+  const name = document.getElementById('join-name').value.trim();
+  const code = document.getElementById('join-code').value.trim().toUpperCase();
+  if (!name) { document.getElementById('home-err').textContent = 'Enter your name.'; return; }
+  if (!code || code.length !== 4) { document.getElementById('home-err').textContent = 'Enter a 4-letter room code.'; return; }
+  document.getElementById('home-err').textContent = '';
+  socket.emit('join-room', { code, name });
+}
+
+function startGame() { socket.emit('start-game'); }
+function playAgain() { socket.emit('play-again'); document.getElementById('gameover').classList.remove('on'); }
+function goToLobby() { document.getElementById('gameover').classList.remove('on'); }
+
+// ── Lobby render ───────────────────────────────────────────────────────────
+function renderLobby(state) {
+  const list = document.getElementById('lobby-players');
+  list.innerHTML = '';
+  state.players.forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'player-entry';
+    d.innerHTML = `<span class="dot ${p.connected?'dot-on':'dot-off'}"></span><span>${p.name}${i===0?' (host)':''}</span>`;
+    list.appendChild(d);
+  });
+}
+
+// ── Game render ────────────────────────────────────────────────────────────
+function mkCard(c, faceUp) {
+  const d = document.createElement('div');
+  if (!faceUp && !c.rev) {
+    d.className = 'card face-down';
+  } else {
+    d.className = 'card ' + c.type + (c.rev ? ' revealed' : '');
+    d.innerHTML = `<span class="card-icon">${ICONS[c.type]}</span><span class="card-label">${c.type}</span>`;
+  }
+  return d;
+}
+
+function renderGame(state) {
+  showScreen('game');
+  renderOpponents(state);
+  renderHuman(state);
+  renderActionPanel(state);
+  renderResponsePanel(state);
+  renderStatus(state);
+  renderLog(state);
+}
+
+function renderOpponents(state) {
+  const row = document.getElementById('opponents-row');
+  row.innerHTML = '';
+  state.players.forEach((p, i) => {
+    if (i === state.myIdx) return;
+    const div = document.createElement('div');
+    const classes = ['player-panel', p.elim ? 'eliminated' : '', i === state.turn && !p.elim ? 'active-turn' : ''].filter(Boolean).join(' ');
+    div.className = classes;
+    const pip = (i === state.turn && !p.elim) ? '<span class="turn-pip"></span>' : '';
+    const dc = !p.connected ? '<span class="disconn">disconnected</span>' : '';
+    div.innerHTML = `<div class="pname">${pip}${p.name} ${dc}</div><div class="pcoins">◈ ${p.coins} coins</div><div class="pcards"></div>`;
+    const cd = div.querySelector('.pcards');
+    p.cards.forEach(c => cd.appendChild(mkCard(c, c.rev)));
+    row.appendChild(div);
+  });
+}
+
+function renderHuman(state) {
+  const me = state.players[state.myIdx];
+  document.getElementById('h-name').textContent = me.name + (state.myIdx === state.turn ? ' ◀' : '');
+  document.getElementById('h-coins').textContent = '◈ ' + me.coins + ' coins';
+  const cd = document.getElementById('h-cards');
+  cd.innerHTML = '';
+  me.cards.forEach(c => cd.appendChild(mkCard(c, true)));
+}
+
+function renderLog(state) {
+  const el = document.getElementById('log-panel');
+  // Only append new entries
+  const existingCount = el.querySelectorAll('.le').length;
+  state.log.slice(existingCount).forEach(entry => {
+    const d = document.createElement('div');
+    d.className = 'le ' + entry.type;
+    d.textContent = entry.msg;
+    el.appendChild(d);
+  });
+  el.scrollTop = el.scrollHeight;
+}
+
+function renderStatus(state) {
+  const el = document.getElementById('status');
+  const me = state.players[state.myIdx];
+  const { phase, pending } = state;
+  const actor = pending.actorIdx !== undefined ? state.players[pending.actorIdx] : null;
+
+  if (me.elim) { el.textContent = 'You have been eliminated.'; return; }
+
+  switch(phase) {
+    case 'action':
+      el.textContent = state.myIdx === state.turn ? 'Your turn — choose an action.' : `${state.players[state.turn].name} is choosing an action...`;
+      break;
+    case 'challenge_action':
+      el.textContent = actor ? `${actor.name} claims ${ACTS[pending.actionKey]?.name || pending.actionKey}. Challenge?` : '';
+      break;
+    case 'await_block':
+      el.textContent = actor ? `${actor.name} uses ${ACTS[pending.actionKey]?.name || pending.actionKey}. Block?` : '';
+      break;
+    case 'challenge_block': {
+      const blocker = state.players[pending.blockIdx];
+      el.textContent = `${blocker?.name} blocks with ${pending.blCard}. ${state.myIdx === pending.awaitChalBlock ? 'Challenge or accept?' : `${actor?.name} decides...`}`;
+      break;
+    }
+    case 'lose_influence': {
+      const loser = state.players[pending.loseTarget];
+      el.textContent = state.myIdx === pending.loseTarget ? 'Choose a card to reveal.' : `${loser?.name} is choosing a card to reveal...`;
+      break;
+    }
+    case 'exchange':
+      el.textContent = state.myIdx === pending.exchangeTarget ? 'Choose cards to keep.' : `${state.players[pending.exchangeTarget]?.name} is exchanging cards...`;
+      break;
+    case 'game_over':
+      el.textContent = '';
+      break;
+  }
+}
+
+function renderActionPanel(state) {
+  const ap = document.getElementById('ap');
+  ap.innerHTML = '<h3>Actions</h3>';
+  const { phase, pending, myIdx: mi, turn } = state;
+  const me = state.players[mi];
+
+  if (me.elim || phase === 'game_over') {
+    ap.innerHTML += '<p style="color:var(--muted);font-size:12px;font-style:italic">—</p>'; return;
+  }
+  if (phase !== 'action' || turn !== mi) {
+    ap.innerHTML += '<p style="color:var(--muted);font-size:12px;font-style:italic">Waiting...</p>'; return;
+  }
+
+  // Force coup if ≥10 coins
+  if (me.coins >= 10) {
+    ap.innerHTML += '<p style="color:var(--cont-fg);font-size:12px;margin-bottom:4px">Must Coup (≥10 coins)</p>';
+    const tgts = state.players.filter((p,i)=>i!==mi&&!p.elim);
+    tgts.forEach(t => {
+      const b = document.createElement('button');
+      b.className = 'abtn';
+      b.innerHTML = `<span class="an">Coup → ${t.name}</span>`;
+      b.onclick = () => socket.emit('action', { key:'coup', targetIdx: state.players.indexOf(t) });
+      ap.appendChild(b);
+    });
+    return;
+  }
+
+  Object.entries(ACTS).forEach(([key, def]) => {
+    const b = document.createElement('button');
+    b.className = 'abtn';
+    b.innerHTML = `<span class="an">${def.name}</span><span class="ad">${def.desc}</span>`;
+    b.disabled = me.coins < def.cost;
+    b.onclick = () => {
+      if (def.tgt) showTargetSel(key, state);
+      else socket.emit('action', { key, targetIdx: null });
+    };
+    ap.appendChild(b);
+  });
+}
+
+function showTargetSel(key, state) {
+  const ap = document.getElementById('ap');
+  ap.innerHTML = '<h3>Choose Target</h3>';
+  state.players.filter((p,i)=>i!==state.myIdx&&!p.elim).forEach(t => {
+    const b = document.createElement('button');
+    b.className = 'tgtbtn';
+    b.textContent = t.name;
+    b.onclick = () => socket.emit('action', { key, targetIdx: state.players.indexOf(t) });
+    ap.appendChild(b);
+  });
+  const back = document.createElement('button');
+  back.className = 'abtn'; back.style.marginTop = '4px';
+  back.innerHTML = '<span class="an">↩ Back</span>';
+  back.onclick = () => renderActionPanel(state);
+  ap.appendChild(back);
+}
+
+function renderResponsePanel(state) {
+  const panel = document.getElementById('resp-panel');
+  const { phase, pending, myIdx: mi } = state;
+  const me = state.players[mi];
+
+  panel.innerHTML = '';
+  if (me.elim) return;
+
+  const actor = pending.actorIdx !== undefined ? state.players[pending.actorIdx] : null;
+
+  if (phase === 'challenge_action') {
+    const expected = pending.expectedChalResponders || [];
+    const passed   = pending.passedChal || [];
+    if (expected.includes(mi) && !passed.includes(mi) && mi !== pending.actorIdx) {
+      const actName = ACTS[pending.actionKey]?.name || pending.actionKey;
+      mkRespBtn(panel, `⚔ Challenge ${actName}`, 'challenge', () => socket.emit('respond-challenge', {decision:'challenge'}));
+      mkRespBtn(panel, 'Pass', 'pass', () => socket.emit('respond-challenge', {decision:'pass'}));
+    } else if (expected.includes(mi) && passed.includes(mi)) {
+      panel.innerHTML = '<span class="waiting-txt">✓ You passed</span>';
+    }
+    return;
+  }
+
+  if (phase === 'await_block') {
+    const blockers = pending.potBlockers || [];
+    const passed   = pending.passedBlock || [];
+    if (blockers.includes(mi) && !passed.includes(mi)) {
+      const cards = pending.blockedBy || [];
+      cards.forEach(card => {
+        mkRespBtn(panel, `🛡 Block with ${card}`, 'block', () => socket.emit('respond-block', {decision:'block', card}));
+      });
+      mkRespBtn(panel, 'Pass', 'pass', () => socket.emit('respond-block', {decision:'pass'}));
+    } else if (blockers.includes(mi) && passed.includes(mi)) {
+      panel.innerHTML = '<span class="waiting-txt">✓ You passed</span>';
+    }
+    return;
+  }
+
+  if (phase === 'challenge_block' && mi === pending.awaitChalBlock) {
+    const blocker = state.players[pending.blockIdx];
+    mkRespBtn(panel, `⚔ Challenge ${blocker?.name}'s ${pending.blCard}`, 'challenge', () => socket.emit('respond-challenge-block', {decision:'challenge'}));
+    mkRespBtn(panel, 'Accept Block', 'pass', () => socket.emit('respond-challenge-block', {decision:'accept'}));
+    return;
+  }
+
+  if (phase === 'lose_influence' && mi === pending.loseTarget) {
+    const me2 = state.players[mi];
+    const active = me2.cards.filter(c=>!c.rev);
+    if (active.length > 1) {
+      showLoseInfluenceOverlay(active);
+    }
+    return;
+  }
+
+  if (phase === 'exchange' && mi === pending.exchangeTarget) {
+    showExchangeOverlay(pending.exchangePool, pending.exchangeKeep);
+    return;
+  }
+}
+
+function mkRespBtn(panel, label, cls, fn) {
+  const b = document.createElement('button');
+  b.className = 'rbtn ' + cls;
+  b.textContent = label;
+  b.onclick = fn;
+  panel.appendChild(b);
+}
+
+// ── Overlay: lose influence ────────────────────────────────────────────────
+function showLoseInfluenceOverlay(activeCards) {
+  if (document.getElementById('overlay').classList.contains('on')) return;
+  document.getElementById('ov-title').textContent = 'Lose Influence';
+  document.getElementById('ov-sub').textContent = 'Choose a card to reveal';
+  document.getElementById('xchg-ok').style.display = 'none';
+  const cont = document.getElementById('ov-cards');
+  cont.innerHTML = '';
+  activeCards.forEach(c => {
+    const d = document.createElement('div');
+    d.className = 'card ' + c.type;
+    d.innerHTML = `<span class="card-icon">${ICONS[c.type]}</span><span class="card-label">${c.type}</span>`;
+    d.onclick = () => {
+      document.getElementById('overlay').classList.remove('on');
+      socket.emit('lose-influence', { cardType: c.type });
+    };
+    cont.appendChild(d);
+  });
+  document.getElementById('overlay').classList.add('on');
+}
+
+// ── Overlay: ambassador exchange ───────────────────────────────────────────
+function showExchangeOverlay(pool, numKeep) {
+  if (document.getElementById('overlay').classList.contains('on')) return;
+  document.getElementById('ov-title').textContent = 'Ambassador Exchange';
+  document.getElementById('ov-sub').textContent = `Choose ${numKeep} card${numKeep>1?'s':''} to keep`;
+  selXchg = []; xchgNum = numKeep;
+  document.getElementById('xchg-ok').style.display = 'none';
+  const cont = document.getElementById('ov-cards');
+  cont.innerHTML = '';
+  pool.forEach((type, idx) => {
+    const d = document.createElement('div');
+    d.className = 'card ' + type;
+    d.innerHTML = `<span class="card-icon">${ICONS[type]}</span><span class="card-label">${type}</span>`;
+    d.onclick = () => {
+      const si = selXchg.indexOf(idx);
+      if (si === -1) {
+        if (selXchg.length < numKeep) { selXchg.push(idx); d.classList.add('sel'); }
+      } else { selXchg.splice(si, 1); d.classList.remove('sel'); }
+      document.getElementById('xchg-ok').style.display = selXchg.length === numKeep ? 'inline-block' : 'none';
+    };
+    cont.appendChild(d);
+  });
+  document.getElementById('overlay').classList.add('on');
+}
+
+function submitExchange() {
+  if (selXchg.length !== xchgNum) return;
+  document.getElementById('overlay').classList.remove('on');
+  socket.emit('exchange-cards', { selected: selXchg });
+}
+
+// ── Game over ──────────────────────────────────────────────────────────────
+function renderGameOver(state) {
+  document.getElementById('gameover').classList.add('on');
+  const winner = state.players[state.pending.winner];
+  const isMe = state.pending.winner === state.myIdx;
+  document.getElementById('go-title').textContent = isMe ? 'VICTORY' : 'DEFEAT';
+  document.getElementById('go-msg').textContent = isMe
+    ? 'You have seized control of the court!'
+    : `${winner?.name} has seized control of the court!`;
+  const againBtn = document.getElementById('go-again-btn');
+  againBtn.style.display = state.myIdx === 0 ? 'block' : 'none';
+}
+
+// ── Key handlers ───────────────────────────────────────────────────────────
+document.getElementById('join-code').addEventListener('keyup', e => { if(e.key==='Enter') joinRoom(); });
+document.getElementById('join-name').addEventListener('keyup', e => { if(e.key==='Enter') joinRoom(); });
+document.getElementById('create-name').addEventListener('keyup', e => { if(e.key==='Enter') createRoom(); });
+</script>
+</body>
+</html>
