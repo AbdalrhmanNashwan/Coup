@@ -1,34 +1,79 @@
 # Coup Online
 
-A real-time online multiplayer version of the Coup card game built with Node.js, Express, and Socket.IO.
+A real-time online multiplayer version of the **Coup** card game built with **Node.js**, **Express**, and **Socket.IO**.
 
-## About
-
-Coup Online is a browser-based multiplayer card game where players can join a room and play Coup in real time. The project uses a simple Node.js server to handle the game connection and Socket.IO for live communication between players.
+Players can create private rooms, share a room code, join with friends, and play Coup directly from the browser.
 
 ## Features
 
-- Real-time multiplayer gameplay
-- Browser-based interface
-- Room-based player connection
-- Built with Node.js, Express, and Socket.IO
-- Simple structure, easy to run and modify
+- Create and join private game rooms
+- Real-time multiplayer gameplay using Socket.IO
+- Automatic turn handling
+- Player coins, influence cards, challenges, blocks, and eliminations
+- In-game activity log
+- Simple browser-based interface
 
-## Technologies Used
+## Tech Stack
 
-- HTML
-- CSS
-- JavaScript
-- Node.js
-- Express.js
-- Socket.IO
+- **Node.js**
+- **Express.js**
+- **Socket.IO**
+- **HTML / CSS / JavaScript**
 
 ## Project Structure
 
 ```text
 Coup/
 ├── public/
-│   └── frontend files
+│   └── index.html
 ├── server.js
 ├── package.json
-└── README.md
+├── README.md
+└── .gitignore
+```
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/AbdalrhmanNashwan/Coup.git
+cd Coup
+```
+
+### 2. Install dependencies
+
+```bash
+npm install
+```
+
+### 3. Start the server
+
+```bash
+npm start
+```
+
+### 4. Open the game
+
+Open your browser and go to:
+
+```text
+http://localhost:3000
+```
+
+## How to Play
+
+1. One player creates a room.
+2. The room code is shared with other players.
+3. Other players join using the room code.
+4. The host starts the game.
+5. Players take turns performing actions such as Income, Foreign Aid, Coup, Tax, Assassinate, Steal, and Exchange.
+6. The last remaining player wins.
+
+## Notes
+
+This project is made for learning and practicing real-time web application development using WebSockets.
+
+## Author
+
+Developed by [AbdalrhmanNashwan](https://github.com/AbdalrhmanNashwan).

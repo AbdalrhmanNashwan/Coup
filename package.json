@@ -1,16 +1,26 @@
 {
   "name": "coup-online",
   "version": "1.0.0",
-  "description": "Online multiplayer Coup card game",
+  "description": "A real-time online multiplayer Coup card game built with Node.js, Express, and Socket.IO.",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
   },
+  "keywords": [
+    "coup",
+    "card-game",
+    "multiplayer",
+    "socket.io",
+    "express",
+    "nodejs"
+  ],
+  "author": "AbdalrhmanNashwan",
+  "license": "MIT",
+  "engines": {
+    "node": ">=16.0.0"
+  },
   "dependencies": {
     "express": "^4.18.2",
     "socket.io": "^4.7.2"
-  },
-  "engines": {
-    "node": ">=16.0.0"
   }
 }
